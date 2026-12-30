@@ -3885,7 +3885,10 @@ export default function GamesScreen({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.8, y: 20 }}
             onClick={scrollToTop}
-            className="fixed bottom-24 right-6 z-50 p-3 rounded-full bg-red-500 hover:bg-red-600 text-white shadow-lg shadow-red-500/20 hover:shadow-red-500/30 transition-all border border-red-400/20 cursor-pointer flex items-center justify-center"
+            className={`fixed z-50 p-3 rounded-full bg-red-500 hover:bg-red-600 text-white shadow-lg shadow-red-500/20 hover:shadow-red-500/30 transition-all border border-red-400/20 cursor-pointer flex items-center justify-center ${
+              // Em TROPHIES há o botão "+" embaixo: fica acima dele e centralizado com ele
+              activeSubmenu === 'TROPHIES' ? 'bottom-[148px] md:bottom-[100px] right-[29px]' : 'bottom-24 right-6'
+            }`}
             title="Voltar ao topo"
             id="back-to-top-button"
           >

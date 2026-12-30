@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { 
   Plus, Trash2, Search, BookLock, X, Check, ShieldAlert, Edit2, Info, 
   BarChart3, Database, Calendar, ChevronUp, ChevronDown, PlusCircle, MinusCircle, Filter,
@@ -15,6 +16,98 @@ interface TheListScreenProps {
   setTheListYearCounts?: React.Dispatch<React.SetStateAction<Record<string, number>>>;
   triggerToast: (msg: string) => void;
   theme?: 'light' | 'dark';
+}
+
+const NOTE_TOOLTIP_WIDTH = 224;
+
+/**
+ * Ícone de nota com balão. O balão é desenhado direto no body, em posição fixa,
+ * para não ser cortado pela área rolável da tabela.
+ * Mouse: abre ao passar por cima. Toque: abre/fecha ao tocar no ícone.
+ */
+function NoteTooltip({ note }: { note: string }) {
+  const iconRef = useRef<HTMLSpanElement>(null);
+  const tooltipRef = useRef<HTMLDivElement>(null);
+  const isTouchRef = useRef(false);
+  const [style, setStyle] = useState<React.CSSProperties | null>(null);
+
+  const open = () => {
+    if (!iconRef.current) return;
+    const rect = iconRef.current.getBoundingClientRect();
+    const center = rect.left + rect.width / 2;
+    const left = Math.max(8, Math.min(center - NOTE_TOOLTIP_WIDTH / 2, window.innerWidth - NOTE_TOOLTIP_WIDTH - 8));
+    // Abre para o lado com mais espaço na tela
+    const above = rect.top > window.innerHeight - rect.bottom;
+    setStyle({
+      left,
+      width: NOTE_TOOLTIP_WIDTH,
+      pointerEvents: isTouchRef.current ? 'auto' : 'none',
+      ...(above
+        ? { bottom: window.innerHeight - rect.top + 6, maxHeight: rect.top - 16 }
+        : { top: rect.bottom + 6, maxHeight: window.innerHeight - rect.bottom - 16 })
+    });
+  };
+
+  const isOpen = style !== null;
+  useEffect(() => {
+    if (!isOpen) return;
+    const closeIfOutside = (e: Event) => {
+      const target = e.target as Node;
+      if (tooltipRef.current?.contains(target)) return;
+      if (e.type === 'pointerdown' && iconRef.current?.contains(target)) return;
+      setStyle(null);
+    };
+    const close = () => setStyle(null);
+    document.addEventListener('scroll', closeIfOutside, true);
+    document.addEventListener('pointerdown', closeIfOutside);
+    window.addEventListener('resize', close);
+    return () => {
+      document.removeEventListener('scroll', closeIfOutside, true);
+      document.removeEventListener('pointerdown', closeIfOutside);
+      window.removeEventListener('resize', close);
+    };
+  }, [isOpen]);
+
+  return (
+    <>
+      <span
+        ref={iconRef}
+        className="inline-flex items-center shrink-0 select-none p-1.5 -m-1.5 text-brand-primary/60 hover:text-brand-primary"
+        onPointerEnter={e => {
+          isTouchRef.current = e.pointerType !== 'mouse';
+          if (!isTouchRef.current) open();
+        }}
+        onPointerLeave={e => {
+          if (e.pointerType === 'mouse') setStyle(null);
+        }}
+        onClick={e => {
+          if (isTouchRef.current) {
+            // No toque, o ícone só mostra a nota; tocar no nome abre a edição
+            e.stopPropagation();
+            if (isOpen) setStyle(null);
+            else open();
+          } else {
+            setStyle(null);
+          }
+        }}
+      >
+        <Info size={13} />
+      </span>
+      {style && createPortal(
+        <div
+          ref={tooltipRef}
+          style={style}
+          onClick={e => e.stopPropagation()}
+          className="fixed z-50 overflow-y-auto bg-bg-surface-high border border-outline-variant/80 rounded-lg p-2.5 shadow-xl text-[10px] text-text-high leading-relaxed font-sans break-words whitespace-pre-wrap text-left"
+          role="tooltip"
+        >
+          <div className="font-bold border-b border-outline-variant/20 pb-1 mb-1 text-[9px] uppercase tracking-wider text-brand-primary">Nota</div>
+          {note}
+        </div>,
+        document.body
+      )}
+    </>
+  );
 }
 
 export default function TheListScreen({
@@ -283,7 +376,7 @@ export default function TheListScreen({
                   <thead>
                     <tr className="border-b border-outline-variant/20 text-text-muted text-[10px] font-black uppercase tracking-widest font-display">
                       <th className="pb-3.5 pl-2">Nome</th>
-                      <th className="pb-3.5 pr-2">Período</th>
+                      <th className="pb-3.5 pr-4">Período</th>
                       <th className="pb-3.5 pr-2">Local</th>
                       <th className="pb-3.5 text-center w-12">K</th>
                       <th className="pb-3.5 text-center w-12">F</th>
@@ -304,24 +397,18 @@ export default function TheListScreen({
                       >
                         {/* Nome */}
                         <td 
-                          className="py-4 pl-2 font-display text-xs font-black text-white cursor-pointer hover:text-brand-primary hover:underline transition-all flex items-center gap-1.5"
+                          className="py-4 pl-2 pr-4 font-display text-xs font-black text-white cursor-pointer hover:text-brand-primary hover:underline transition-all"
                           onClick={() => handleOpenNoteModal(entry)}
                         >
-                          <span>{entry.nome}</span>
-                          {entry.note && (
-                            <div className="relative group/note inline-flex items-center ml-1.5 shrink-0 select-none">
-                              <Info size={13} className="text-brand-primary/60 hover:text-brand-primary cursor-help" />
-                              {/* Tooltip floating window */}
-                              <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 bg-bg-surface-high border border-outline-variant/80 rounded-lg p-2.5 shadow-xl opacity-0 scale-95 pointer-events-none group-hover/note:opacity-100 group-hover/note:scale-100 group-hover/note:pointer-events-auto transition-all duration-200 z-50 text-[10px] text-text-high leading-relaxed normal-case font-sans break-words whitespace-pre-wrap">
-                                <div className="font-bold border-b border-outline-variant/20 pb-1 mb-1 text-[9px] uppercase tracking-wider text-brand-primary">Nota</div>
-                                {entry.note}
-                              </div>
-                            </div>
-                          )}
+                          {/* No celular os ícones de nota ficam alinhados numa coluna; no desktop, ao lado do nome */}
+                          <div className="flex items-center justify-between md:justify-start gap-3 min-w-[130px]">
+                            <span>{entry.nome}</span>
+                            {entry.note && <NoteTooltip note={entry.note} />}
+                          </div>
                         </td>
 
                         {/* Período */}
-                        <td className="py-4 pr-2 font-mono text-xs text-text-high">
+                        <td className="py-4 pr-4 font-mono text-xs text-text-high whitespace-nowrap">
                           {entry.periodo}
                         </td>
 
