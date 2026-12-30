@@ -619,6 +619,8 @@ export default function App() {
   }, [activePlanMonth]);
 
   // --- System Versions States ---
+  // Legado: números digitados à mão antes da versão automática. Não aparecem mais na tela
+  // (ela usa __VERSOES__, do package.json); ficam só para manter os dados e backups antigos intactos.
   const [systemVersions, setSystemVersions] = useState<SystemVersions>(() => {
     const saved = localStorage.getItem('nocturne_system_versions');
     if (saved) {
@@ -643,25 +645,6 @@ export default function App() {
       app: 'v2.1.9'
     };
   });
-
-  const [isEditVersionsModalOpen, setIsEditVersionsModalOpen] = useState(false);
-  const [tempVersionFinance, setTempVersionFinance] = useState('');
-  const [tempVersionWork, setTempVersionWork] = useState('');
-  const [tempVersionFuel, setTempVersionFuel] = useState('');
-  const [tempVersionGames, setTempVersionGames] = useState('');
-  const [tempVersionTools, setTempVersionTools] = useState('');
-  const [tempVersionApp, setTempVersionApp] = useState('');
-
-  useEffect(() => {
-    if (isEditVersionsModalOpen) {
-      setTempVersionFinance(systemVersions.finance);
-      setTempVersionWork(systemVersions.work);
-      setTempVersionFuel(systemVersions.fuel);
-      setTempVersionGames(systemVersions.games);
-      setTempVersionTools(systemVersions.tools || 'v1.0.0');
-      setTempVersionApp(systemVersions.app);
-    }
-  }, [isEditVersionsModalOpen, systemVersions]);
 
   useEffect(() => {
     localStorage.setItem('nocturne_system_versions', JSON.stringify(systemVersions));
@@ -2970,20 +2953,6 @@ export default function App() {
     triggerToast(`${isAddition ? 'Depósito de' : 'Retirada de'} R$ ${amount.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} concluído.`);
   };
 
-  const handleSaveVersionsSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSystemVersions({
-      finance: tempVersionFinance,
-      work: tempVersionWork,
-      fuel: tempVersionFuel,
-      games: tempVersionGames,
-      tools: tempVersionTools,
-      app: tempVersionApp
-    });
-    setIsEditVersionsModalOpen(false);
-    triggerToast('Versões do sistema atualizadas!');
-  };
-
   const handleExportBackup = () => {
     try {
       const backupData: Record<string, string | null> = {};
@@ -5113,7 +5082,7 @@ alter publication supabase_realtime add table public.nocturne_data;`}
               </div>
 
               <div className="text-center pt-2 text-[10px] text-text-muted">
-                Versão v8.1.4 • NEXUS
+                Versão v{__VERSOES__.app} • NEXUS
               </div>
             </div>
           </motion.div>
@@ -5825,11 +5794,7 @@ alter publication supabase_realtime add table public.nocturne_data;`}
             <div className="bg-bg-surface-low border border-outline-variant/60 rounded-2xl p-5 space-y-4 shadow-lg" id="config-system-info-box">
               <div className="flex items-center gap-2 border-b border-outline-variant/30 pb-3">
                 <div className="w-1.5 h-1.5 rounded-full bg-brand-primary shadow-sm shadow-brand-primary/50" />
-                <span 
-                  onClick={() => setIsEditVersionsModalOpen(true)} 
-                  className="text-xs font-black text-white uppercase tracking-wider cursor-default select-none"
-                  id="system-info-title-invisible-btn"
-                >
+                <span className="text-xs font-black text-white uppercase tracking-wider cursor-default select-none">
                   Informações do Sistema
                 </span>
               </div>
@@ -5840,40 +5805,40 @@ alter publication supabase_realtime add table public.nocturne_data;`}
                     <span className="w-1 h-1 rounded-full bg-brand-primary" />
                     <span>Módulo Finance</span>
                   </div>
-                  <span className="text-white font-bold">{systemVersions.finance}</span>
+                  <span className="text-white font-bold">v{__VERSOES__.finance}</span>
                 </li>
                 <li className="flex items-center justify-between text-text-muted py-1 border-b border-outline-variant/10">
                   <div className="flex items-center gap-2">
                     <span className="w-1 h-1 rounded-full bg-brand-primary" />
                     <span>Módulo Work</span>
                   </div>
-                  <span className="text-white font-bold">{systemVersions.work}</span>
+                  <span className="text-white font-bold">v{__VERSOES__.work}</span>
                 </li>
                 <li className="flex items-center justify-between text-text-muted py-1 border-b border-outline-variant/10">
                   <div className="flex items-center gap-2">
                     <span className="w-1 h-1 rounded-full bg-brand-primary" />
                     <span>Módulo Fuel</span>
                   </div>
-                  <span className="text-white font-bold">{systemVersions.fuel}</span>
+                  <span className="text-white font-bold">v{__VERSOES__.fuel}</span>
                 </li>
                 <li className="flex items-center justify-between text-text-muted py-1 border-b border-outline-variant/10">
                   <div className="flex items-center gap-2">
                     <span className="w-1 h-1 rounded-full bg-brand-primary" />
                     <span>Módulo Games</span>
                   </div>
-                  <span className="text-white font-bold">{systemVersions.games}</span>
+                  <span className="text-white font-bold">v{__VERSOES__.games}</span>
                 </li>
                 <li className="flex items-center justify-between text-text-muted py-1">
                   <div className="flex items-center gap-2">
                     <span className="w-1 h-1 rounded-full bg-brand-primary" />
                     <span>Módulo Tools</span>
                   </div>
-                  <span className="text-white font-bold">{systemVersions.tools || 'v1.0.0'}</span>
+                  <span className="text-white font-bold">v{__VERSOES__.tools}</span>
                 </li>
               </ul>
 
               <div className="text-center pt-3 border-t border-outline-variant/10 text-[11px] font-bold text-brand-primary select-none font-mono" id="system-info-developer-text">
-                2026 - {systemVersions.app} - Desenvolvido por Armindo Neto
+                2026 - v{__VERSOES__.app} - Desenvolvido por Armindo Neto
               </div>
             </div>
           </motion.div>
@@ -8547,120 +8512,6 @@ alter publication supabase_realtime add table public.nocturne_data;`}
                   OK
                 </button>
               </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* Modal: Editar Versões */}
-      <AnimatePresence>
-        {isEditVersionsModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm shadow-2xl" id="edit-versions-modal-overlay">
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className="w-full max-w-sm bg-bg-surface-low border border-outline-variant/60 rounded-2xl p-6 space-y-4 shadow-xl text-left"
-              id="edit-versions-modal-content"
-            >
-              <div className="flex items-center gap-2 border-b border-outline-variant/30 pb-3">
-                <SlidersHorizontal className="text-brand-primary" size={18} />
-                <h3 className="font-display font-black text-sm tracking-tight text-white uppercase">
-                  Alterar Versões
-                </h3>
-              </div>
-
-              <form onSubmit={handleSaveVersionsSubmit} className="space-y-4 pt-2">
-                <div className="space-y-1">
-                  <label className="block text-[9px] uppercase tracking-widest text-[#ffe08b] font-bold font-mono">Módulo Finance</label>
-                  <input
-                    type="text"
-                    required
-                    value={tempVersionFinance}
-                    onChange={(e) => setTempVersionFinance(e.target.value)}
-                    className="w-full bg-black/40 border border-outline-variant/30 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-text-muted/50 focus:border-brand-primary outline-none font-mono"
-                    id="inp-version-finance"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="block text-[9px] uppercase tracking-widest text-[#ffe08b] font-bold font-mono">Módulo Work</label>
-                  <input
-                    type="text"
-                    required
-                    value={tempVersionWork}
-                    onChange={(e) => setTempVersionWork(e.target.value)}
-                    className="w-full bg-black/40 border border-outline-variant/30 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-text-muted/50 focus:border-brand-primary outline-none font-mono"
-                    id="inp-version-work"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="block text-[9px] uppercase tracking-widest text-[#ffe08b] font-bold font-mono">Módulo Fuel</label>
-                  <input
-                    type="text"
-                    required
-                    value={tempVersionFuel}
-                    onChange={(e) => setTempVersionFuel(e.target.value)}
-                    className="w-full bg-black/40 border border-outline-variant/30 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-text-muted/50 focus:border-brand-primary outline-none font-mono"
-                    id="inp-version-fuel"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="block text-[9px] uppercase tracking-widest text-[#ffe08b] font-bold font-mono">Módulo Games</label>
-                  <input
-                    type="text"
-                    required
-                    value={tempVersionGames}
-                    onChange={(e) => setTempVersionGames(e.target.value)}
-                    className="w-full bg-black/40 border border-outline-variant/30 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-text-muted/50 focus:border-brand-primary outline-none font-mono"
-                    id="inp-version-games"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="block text-[9px] uppercase tracking-widest text-[#ffe08b] font-bold font-mono">Módulo Tools</label>
-                  <input
-                    type="text"
-                    required
-                    value={tempVersionTools}
-                    onChange={(e) => setTempVersionTools(e.target.value)}
-                    className="w-full bg-black/40 border border-outline-variant/30 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-text-muted/50 focus:border-brand-primary outline-none font-mono"
-                    id="inp-version-tools"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="block text-[9px] uppercase tracking-widest text-[#ffe08b] font-bold font-mono">Versão do App</label>
-                  <input
-                    type="text"
-                    required
-                    value={tempVersionApp}
-                    onChange={(e) => setTempVersionApp(e.target.value)}
-                    className="w-full bg-black/40 border border-outline-variant/30 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-text-muted/50 focus:border-brand-primary outline-none font-mono"
-                    id="inp-version-app"
-                  />
-                </div>
-
-                <div className="flex justify-end gap-2 pt-2 border-t border-outline-variant/30">
-                  <button
-                    type="button"
-                    onClick={() => setIsEditVersionsModalOpen(false)}
-                    className="text-text-muted hover:text-white font-extrabold uppercase text-[9px] tracking-widest py-2 px-4 transition-all cursor-pointer"
-                    id="btn-cancel-versions"
-                  >
-                    CANCELAR
-                  </button>
-                  <button
-                    type="submit"
-                    className="bg-brand-primary hover:bg-brand-primary/80 text-black font-extrabold uppercase text-[9px] tracking-widest py-2 px-6 rounded-lg transition-all cursor-pointer"
-                    id="btn-save-versions"
-                  >
-                    SALVAR
-                  </button>
-                </div>
-              </form>
             </motion.div>
           </div>
         )}

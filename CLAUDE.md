@@ -80,6 +80,26 @@ Consequências que importam ao programar:
 
 - As imagens da Pokédex são carregadas de `https://raw.githubusercontent.com/armindoneto/pokedex/main/pokedex/...` (repositório separado do dono). Não renomear/mover esse repo sem atualizar `GamesScreen.tsx`.
 
+## Versões e releases
+
+As versões mostradas em Configurações → Informações do Sistema vêm do `package.json` (injetadas no build como `__VERSOES__`, em `vite.config.ts`): `version` é a versão do app e `modulos` guarda a de cada módulo. Não há mais edição manual pelo app. O campo `systemVersions` do estado salvo é legado: não é exibido, mas foi mantido por causa dos dados e backups antigos.
+
+**A cada envio para a `main`** (sempre que o dono pedir para publicar), antes do push/PR final:
+
+1. Subir a versão do app: `npm version X.Y.Z --no-git-tag-version` (atualiza também o `package-lock.json`).
+2. Subir, em `modulos`, a versão de cada módulo que teve mudança, e só desses:
+   - `finance`: Budget, Contas, Plan, Temp
+   - `work`: Contracheque, Histórico, ME4, Escala
+   - `fuel`: Fuel
+   - `games`: Trophies, Pokémon, To Play, Pokopia
+   - `tools`: Notes, The List, Checklists
+   - mudanças gerais (login, sincronização, menu, configurações) sobem só a versão do app
+3. Padrão: subir o último número (ex.: 2.1.9 → 2.1.10). O número do meio só quando o dono disser que é uma versão maior (ex.: 2.1.9 → 2.2.0).
+4. Criar `.github/releases/vX.Y.Z.md` (versão do app) com itens `- ` em linguagem simples; vira a descrição da release.
+5. Rodar o build, fazer o commit "Versão X.Y.Z" e informar as novas versões na resposta.
+
+A release no GitHub é criada sozinha por `.github/workflows/release.yml` quando a `main` recebe uma versão nova; se a versão não mudou, nada acontece.
+
 ## Como trabalhar neste projeto
 
 1. **Mudanças pontuais.** `App.tsx` e `GamesScreen.tsx` são enormes: editar só o trecho necessário, sem reescrever, reformatar ou reordenar arquivos inteiros.
