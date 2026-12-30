@@ -1,13 +1,13 @@
 {
   "name": "nexus",
   "private": true,
-  "version": "2.1.9",
+  "version": "2.4.2",
   "modulos": {
-    "finance": "8.1.5",
-    "work": "2.0.5",
+    "finance": "8.1.11",
+    "work": "2.0.6",
     "fuel": "2.0.0",
-    "games": "3.1.1",
-    "tools": "1.0.0"
+    "games": "3.1.7",
+    "tools": "1.0.3"
   },
   "type": "module",
   "scripts": {
